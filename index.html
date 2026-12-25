@@ -332,7 +332,7 @@ function start(label){
 }
 const sum=()=>run.log.reduce((s,r)=>s+TIERS[r.t][1],0);
 function markSeen(q){if(run.practice)return;const st=fresh();if(!st.seen.includes(q))st.seen.push(q);store.set(st)}
-function save(){const st=fresh(),r=run.log[run.log.length-1];if(run.label=="Daily"&&st.day===run.day)st.total=(st.total||0)+TIERS[r.t][1];
+function save(){const st=fresh(),r=run.log[run.log.length-1];if(!run.practice&&st.day===run.day)st.total=(st.total||0)+TIERS[r.t][1];
   if(st.day===run.day)st.sets[run.label]={log:run.log.map(r=>[r.p.text,r.a?r.a.name:"",r.t])};st.days=st.days||{};st.days[run.day]=1;store.set(st);pushScore()}
 function preview(){
   const p=run.list[run.i];let n=3;setTheme(p.pack);
@@ -452,14 +452,14 @@ function leaderboard(){
   view(`<div class="art bob">${GEM[6]}</div><h2>Leaderboard</h2><p class="mute" id="st" role="status">Loading…</p><div class="card" id="rows">${rows([mine])}</div><button class="wide" id="h">Home</button>`);
   click("h",home);const box=$("rows"),note=$("st");
   if(SUPABASE.url&&SUPABASE.key){(async()=>{try{await chain;const sb=await supa(),{data,error}=await sb.from("scores").select("id,name,score").order("score",{ascending:false}).limit(50);if(error)throw error;
-    const list=data.map(v=>({name:String(v.name||"").slice(0,16),score:Math.max(0,Number(v.score)||0),me:v.id===store.get().sid}));if(!list.some(r=>r.me))list.push(mine);list.sort((a,b)=>b.score-a.score);box.innerHTML=rows(list);note.textContent="All-time Daily Dive points"}catch(e){note.textContent="Couldn't load the board. Showing your score."}})();return}
+    const list=data.map(v=>({name:String(v.name||"").slice(0,16),score:Math.max(0,Number(v.score)||0),me:v.id===store.get().sid}));if(!list.some(r=>r.me))list.push(mine);list.sort((a,b)=>b.score-a.score);box.innerHTML=rows(list);note.textContent="All-time points"}catch(e){note.textContent="Couldn't load the board. Showing your score."}})();return}
   const local=()=>{note.textContent="Shared board unavailable here. Showing your score on this device."};
   const giveUp=setTimeout(local,8000);
   ready.then(async()=>{if(!db){clearTimeout(giveUp);return local()}
     try{await chain;const q=await db.collection("scores").orderBy("score","desc").limit(50).get();clearTimeout(giveUp);
       const list=q.docs.map(d=>{const v=d.data();return{name:String(v.name||"").slice(0,16),score:Math.max(0,Number(v.score)||0),me:d.id===uid}});
       if(!list.some(r=>r.me))list.push(mine);list.sort((a,b)=>b.score-a.score);box.innerHTML=rows(list);
-      note.textContent=shared===false?"You can view this board, but your account can't add scores to it.":"All-time Daily Dive points";
+      note.textContent=shared===false?"You can view this board, but your account can't add scores to it.":"All-time points";
     }catch(e){clearTimeout(giveUp);local()}});
 }
 function askName(then){
