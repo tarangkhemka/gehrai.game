@@ -308,7 +308,7 @@ function home(){
   <button class="wide mode hasart" id="m"><span class="medal">${MATKA}</span><span class="label">Matka Phod<small>Party mode for 2 to 10, one phone</small></span><span class="go">›</span></button>
   <button class="wide mode hasart" id="rm"><span class="medal">${svg(fish(GRN))}</span><span class="label">Rooms<small>Play with friends on their phones</small></span><span class="go">›</span></button>
   <button class="wide mode board hasart" id="lb"><span class="medal">${GEM[6]}</span><span class="label">Leaderboard<small>Your points: ${st.total||0}</small></span><span class="go">›</span></button>
-  <h3>Theme packs (free play)</h3><div class="grid">${TOPICS.map(p=>`<button data-p="${p}"><span class="medal">${svg(ART[p])}</span>${p}<small>${n(p)&&n(p)<25?n(p)+" / 25":"25 questions"}</small></button>`).join("")}</div>
+  <h3>Theme packs (25 a day each)</h3><div class="grid">${TOPICS.map(p=>`<button data-p="${p}"><span class="medal">${svg(ART[p])}</span>${p}<small>${n(p)>=25?"Done for today":n(p)?n(p)+" / 25":"25 questions"}</small></button>`).join("")}</div>
   <h3>Treasure chest</h3><div class="card">${Object.keys(found).length?Object.entries(found).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,t])=>`<div class="row"><span>${GEM[t]}${esc(k)}</span><b>${TIERS[t][1]}</b></div>`).join(""):`<p>Your rarest answers collect here.</p>`}</div>
   <h3>Depth levels</h3><div class="card">${TIERS.slice(1).map((t,i)=>`<div class="row"><span>${GEM[i+1]}${t[0]}</span><b>${t[1]}</b></div>`).join("")}</div>
   <button class="wide" id="s">${muted?"Sound: off":"Sound: on"}</button>
@@ -324,7 +324,7 @@ const poolFor=label=>label=="Unlimited"?PROMPTS:PROMPTS.filter(p=>p.pack==label)
 function start(label){
   const st=fresh(),day=dayNo(),isDaily=label=="Daily";
   let saved=((st.sets[label]||{}).log||[]).map(([q,name,t])=>({p:PROMPTS.find(p=>p.text==q),t,a:name?{name,tier:t}:null})).filter(r=>r.p);
-  if(!isDaily&&saved.length>=(label=="Unlimited"?100:25))saved=[];
+  if(label=="Unlimited"&&saved.length>=100)saved=[]; // theme packs stay done until midnight IST
   const list=isDaily?daily(day):fill(poolFor(label),saved.map(r=>r.p),label=="Unlimited"?100:25,new Set());
   if(!list.length){view(`<div class="art bob">${svg(lotus())}</div><h2>A new month of questions is coming soon</h2><p>Theme packs and Unlimited are still open.</p><button class="main wide" id="h">Home</button>`);return click("h",home)}
   run={list,label,day,size:list.length,log:saved,i:saved.length};
