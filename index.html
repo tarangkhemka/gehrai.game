@@ -292,8 +292,8 @@ function well(depth){const f=Math.min(1,depth/700),y=58+f*140;let b="";
   b+=at(70,118,.55,fish(),"swim")+at(262,152,.5,`<g transform="scale(-1 1) translate(-64 0)">${fish(GRN)}</g>`,"swim")+at(150,218,.8,lotus())+at(14,62,.5,lotus())+at(314,62,.5,lotus());
   b+=at(150,y,.95,turtle(),"bob");
   return`<div class="frame"><svg viewBox="0 0 360 260" role="img" aria-label="Turtle diving down a stepwell, ${Math.round(depth)} points deep">${b}</svg></div>`}
-// leaderboard season: raise SEASON to start everyone's points again from zero (also empty the scores table)
-const SEASON=2;{const st=store.get();if(st.season!==SEASON){st.total=0;st.season=SEASON;store.set(st)}}
+// season: raise SEASON to start every phone from zero (also empty the scores table); only the sound setting is kept
+const SEASON=3;{const st=store.get();if(st.season!==SEASON)store.set({season:SEASON,muted:st.muted})}
 const fresh=()=>{const st=store.get();st.seen=st.seen||[];if(st.day!==dayNo()||st.v!==2){st.day=dayNo();st.v=2;st.sets={}}return st};
 const resetIn=()=>{const m=Math.ceil((864e5-(Date.now()+19800000)%864e5)/6e4);return`${Math.floor(m/60)}h ${m%60}m`};
 function home(){
